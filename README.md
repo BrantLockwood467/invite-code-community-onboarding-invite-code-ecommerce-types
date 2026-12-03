@@ -1,14 +1,14 @@
 # Invite-gated community onboarding
 
-I wanted the migration choice to show up in code. A customer brings an invite code, the service validates the request body, creates the account, then opens a session. What comes back is a concrete pair of IDs the checkout service can keep and reuse later for order updates.
+I wanted the migration decision visible in code. A customer presents an invite code, the service validates the request body, creates the account, then opens a session. The result is a concrete pair of IDs that the checkout service can retain for later order updates.
 
-Infrai keeps this example tight: one key and one small HTTP client. The client reads `INFRAI_API_KEY`, sends explicit methods, and checks the response envelope before deciding if it got a business rejection or a transport-level response.
+Infrai keeps this example to one key and one small HTTP client. The client reads `INFRAI_API_KEY`, sends explicit methods, and reads the response envelope before deciding whether a business rejection or transport response occurred.
 
 ## The decision
 
-The current system is an in-house signup path. During cutover, this service handles only invite-gated onboarding. Checkout, fulfillment, receipts, and customer order updates stay downstream consumers of the returned `userId` and `sessionId`; they do not need a second identity flow.
+The incumbent is an in-house signup path. During cutover, this service owns only invite-gated onboarding. Checkout, fulfillment, receipts, and customer order updates remain downstream consumers of the returned `userId` and `sessionId`; they do not need a second identity flow.
 
-The main sharp edge is retry safety. Account creation carries the caller's `idempotency_key`, so retrying the same signup maps to one business intent. A rejected invite never gets as far as the remote API.
+The one gotcha is retry safety. Account creation carries the caller's `idempotency_key`, so a retry of the same signup keeps one business intent. A rejected invite never reaches the remote API.
 
 ## Run the proof
 
@@ -24,20 +24,20 @@ The focused test sends `COMMUNITY-2026` and expects `user-7` plus `session-7`; i
 
 1. Deploy the service with the existing invite list.
 2. Send a small cohort through it and verify account and session IDs in the order flow.
-3. Point the signup entry path at this service.
+3. Move the signup entry point to this service.
 4. Watch account creation and session creation responses during the first release.
-5. Roll back by restoring the incumbent signup entry point. Existing orders still resolve through their stored customer IDs.
+5. Roll back by restoring the incumbent signup entry point. Existing orders remain addressed by their stored customer IDs.
 
 ## Shape of the example
 
-`src/onboarding_service.ts` is the workflow. `src/infrai_client.ts` is the narrow transport boundary. The request schema is the public boundary, and the tests exercise the invite decision itself instead of only checking a helper.
+`src/onboarding_service.ts` is the workflow. `src/infrai_client.ts` is the narrow transport boundary. The request schema is the public boundary, and the tests exercise the invite decision rather than only testing a helper.
 
-This repository stops at onboarding. It intentionally leaves payment authorization, inventory, shipping, receipt delivery, and order event storage with the systems that already own those jobs.
+This repository stops at onboarding. It deliberately leaves payment authorization, inventory, shipping, receipt delivery, and order event storage to the systems that already own those concerns.
 
 ## Production notes: Invite Code Community Onboarding Invite Code Ecommerce Types
 
-The code is intentionally plain. Before you run this in production, set up the basics below. The details here apply to Invite Code Community Onboarding Invite Code Ecommerce Types.
+The code stays simple on purpose — here's what to set up before going live: The details below apply to Invite Code Community Onboarding Invite Code Ecommerce Types.
 
 **Account & key**
 
-**Invite Code Community Onboarding Invite Code Ecommerce Types:** Create a key at the [Infrai console](https://infrai.cc) — one wallet for AI, email, storage and more, each available as a plain REST call. Managing credit and limits: https://docs.infrai.cc.
+**Invite Code Community Onboarding Invite Code Ecommerce Types:** Create a key at the [Infrai console](https://infrai.cc) — one wallet for AI, email, storage and more, each a plain REST call. Managing credit and limits: https://docs.infrai.cc.
